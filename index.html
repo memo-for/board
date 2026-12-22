@@ -140,9 +140,12 @@ function render(){const Mt=D.meta;
   let st='';if(o){const sc=sel&&!sel.src&&sel.mid===k?r.st.find(s=>s.code===sel.code):null;
    st=`<tr class="st"><td colspan="${nc}"><div class="stw">${r.st.map(s=>`<span class="cg"><a class="chip${s.warn?' w':s.top?' t':''}${M[s.code]?' m':''}" href="stock.html#c=${encodeURIComponent(s.code)}" title="이 종목 개별 페이지(품질점수·메모) 보기">${s.warn?'⚠ ':''}${esc(s.name)} <span class="num ${cls(s.r)}">${pc(s.r)}</span></a>${mbtn(s.code,k,s.name,sc&&sc.code===s.code)}${pbtn(s.code,s.name)}</span>${sc&&sc.code===s.code?memoPanel(sc):''}`).join('')}</div></td></tr>`}
   return row+st}).join('');
- if(!skipList)renderList();skipList=false;$('#npick').textContent=ST.pickList().length||'';const mt=$('#mtext');if(mt)ST.grow(mt)}
+ listMaybe();skipList=false;$('#npick').textContent=ST.pickList().length||'';const mt=$('#mtext');if(mt)ST.grow(mt)}
 // 검색·필터 변경 때는 아래 메모 목록을 다시 그리지 않음(속도). 입력이 0.2초 멈추면 표 갱신
-var skipList=false,qT=0;const renderT=()=>{skipList=true;render()};const renderQ=()=>{clearTimeout(qT);qT=setTimeout(renderT,200)};
+var skipList=false,qT=0,mlOn=!window.IntersectionObserver,mlSig=null;
+// 아래 '내 메모' 목록(메모 수백 개)은 그 위치 근처까지 스크롤했을 때 처음 그리고, 이후엔 메모가 바뀔 때만 다시 그림(속도)
+function listMaybe(){if(!mlOn)return;let g=Object.keys(names).length+'|';for(const k in M)g+=k+(M[k].at||'')+M[k].text.length+';';if(g===mlSig)return;mlSig=g;renderList()}
+if(!mlOn)new IntersectionObserver((es,o)=>{if(es.some(e=>e.isIntersecting)){mlOn=true;o.disconnect();listMaybe()}},{rootMargin:'800px'}).observe(document.querySelector('section.memos'));const renderT=()=>{skipList=true;render()};const renderQ=()=>{clearTimeout(qT);qT=setTimeout(renderT,200)};
 function pbtn(code,name){const on=ST.picked(code);return `<button class="pbtn${on?' on':''}" data-pick="${esc(code)}" aria-pressed="${on}" aria-label="${esc(name)} 비교 목록에 ${on?'담김':'담기'}" title="${on?'비교 목록에서 빼기':'비교 목록에 담기'}">${on?'★':'☆'}</button>`}
 function mbtn(code,mid,name,on){const m=M[code];return `<button class="mbtn${m?' on':''}${on?' sel':''}" data-code="${esc(code)}" data-mid="${esc(mid)}" aria-label="${esc(name)} 메모" title="${m?esc(m.text):'메모 쓰기'}">메모</button>`}
 function memoPanel(s){const m=M[s.code];return `<div class="mp" data-panel="${esc(s.code)}"><h3>${esc(s.name)} <span class="small mute num">${esc(s.code)}</span> <span class="small num ${cls(s.r)}">${pc(s.r)}</span></h3>
